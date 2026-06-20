@@ -1,0 +1,1284 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Sistema profesional para registro de visitantes de feria rural con validaciones, almacenamiento y visualización de datos." />
+    <meta name="author" content="Feria Rural Digital" />
+    <meta name="keywords" content="feria, rural, registro, visitantes, javascript, bootstrap" />
+    <title>Feria Rural Digital - Sistema de Registro Profesional</title>
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%23198754' d='M8 15.5a7.5 7.5 0 1 1 0-15 7.5 7.5 0 0 1 0 15z'/%3E%3Cpath fill='white' d='M4.5 6.5L8 10l3.5-3.5L10 5 8 7 6 5z'/%3E%3C/svg%3E" />
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    
+    <!-- SweetAlert2 -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11.14.5/dist/sweetalert2.min.css">
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.js"></script>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Custom Styles -->
+    <style>
+      :root {
+        --rural-green: #198754;
+        --rural-green-dark: #145c39;
+        --rural-sand: #f8f9fa;
+        --rural-ink: #212529;
+        --rural-blue: #0d6efd;
+        --rural-orange: #fd7e14;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+        color: var(--rural-ink);
+        background: #ffffff;
+        line-height: 1.6;
+        scroll-behavior: smooth;
+      }
+
+      .skip-link {
+        position: absolute;
+        left: -9999px;
+        top: 0;
+        background: #ffffff;
+        color: #000000;
+        padding: 0.75rem 1rem;
+        z-index: 9999;
+        text-decoration: none;
+        border-radius: 0 0 4px 0;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        transition: left 0.3s ease;
+      }
+
+      .skip-link:focus {
+        left: 1rem;
+        top: 1rem;
+      }
+
+      .hero-section {
+        background: linear-gradient(135deg, 
+          rgba(25, 135, 84, 0.95) 0%, 
+          rgba(20, 92, 57, 0.9) 50%,
+          rgba(13, 110, 253, 0.85) 100%),
+          url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZyBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxnIGZpbGw9IiNmZmYiIGZpbGwtb3BhY2l0eT0iMC4xIj48Y2lyY2xlIGN4PSIzMCIgY3k9IjMwIiByPSI0Ii8+PC9nPjwvZz48L3N2Zz4=');
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .hero-section::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: radial-gradient(circle at top right, rgba(255,255,255,0.1), transparent 50%);
+        pointer-events: none;
+      }
+
+      .navbar {
+        background: rgba(255, 255, 255, 0.1) !important;
+        backdrop-filter: blur(10px);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+      }
+
+      .navbar-brand {
+        font-weight: 700;
+        font-size: 1.5rem;
+        color: white !important;
+      }
+
+      .nav-link {
+        color: rgba(255, 255, 255, 0.9) !important;
+        font-weight: 500;
+        transition: all 0.3s ease;
+        position: relative;
+      }
+
+      .nav-link:hover {
+        color: white !important;
+        transform: translateY(-1px);
+      }
+
+      .nav-link:hover::after {
+        content: '';
+        position: absolute;
+        bottom: -5px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 30px;
+        height: 2px;
+        background: white;
+        border-radius: 1px;
+      }
+
+      .hero-content {
+        flex: 1;
+        display: flex;
+        align-items: center;
+      }
+
+      .hero-card {
+        background: rgba(255, 255, 255, 0.15);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 20px;
+        padding: 2rem;
+        backdrop-filter: blur(15px);
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+      }
+
+      .hero-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 12px 40px rgba(0, 0, 0, 0.15);
+      }
+
+      .bg-section {
+        background: linear-gradient(135deg, var(--rural-sand) 0%, #e9ecef 100%);
+      }
+
+      .form-card,
+      .stat-card,
+      .card {
+        border-radius: 16px;
+        border: none;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        transition: all 0.3s ease;
+      }
+
+      .form-card:hover,
+      .stat-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+      }
+
+      .icon-circle {
+        display: inline-flex;
+        width: 4rem;
+        height: 4rem;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #e8f5e8, #d4edda);
+        color: var(--rural-green-dark);
+        font-size: 1.5rem;
+        box-shadow: 0 4px 12px rgba(25, 135, 84, 0.2);
+      }
+
+      .form-control,
+      .form-select {
+        border-radius: 12px;
+        border: 2px solid #e9ecef;
+        padding: 0.75rem 1rem;
+        font-weight: 400;
+        transition: all 0.3s ease;
+      }
+
+      .form-control:focus,
+      .form-select:focus {
+        border-color: var(--rural-green);
+        box-shadow: 0 0 0 0.25rem rgba(25, 135, 84, 0.15);
+        transform: translateY(-1px);
+      }
+
+      .btn {
+        border-radius: 12px;
+        font-weight: 600;
+        padding: 0.75rem 1.5rem;
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+      }
+
+      .btn-success {
+        background: linear-gradient(135deg, var(--rural-green), var(--rural-green-dark));
+        border: none;
+      }
+
+      .btn-success:hover {
+        background: linear-gradient(135deg, var(--rural-green-dark), #0f4229);
+      }
+
+      .table {
+        border-radius: 12px;
+        overflow: hidden;
+      }
+
+      .table td,
+      .table th {
+        vertical-align: middle;
+        padding: 1rem;
+        border: none;
+        border-bottom: 1px solid #f8f9fa;
+      }
+
+      .table-success {
+        background: linear-gradient(135deg, var(--rural-green), #20c997);
+        color: white;
+      }
+
+      .table-hover tbody tr:hover {
+        background-color: rgba(25, 135, 84, 0.05);
+        transform: scale(1.01);
+        transition: all 0.2s ease;
+      }
+
+      .badge {
+        border-radius: 8px;
+        padding: 0.5rem 1rem;
+        font-weight: 600;
+      }
+
+      .accordion-item {
+        border: none;
+        margin-bottom: 1rem;
+        border-radius: 12px !important;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+      }
+
+      .accordion-button {
+        border-radius: 12px;
+        font-weight: 600;
+        background: white;
+        border: none;
+        box-shadow: none;
+      }
+
+      .accordion-button:focus {
+        box-shadow: 0 0 0 0.25rem rgba(25, 135, 84, 0.15);
+      }
+
+      .accordion-button:not(.collapsed) {
+        background: linear-gradient(135deg, var(--rural-green), #20c997);
+        color: white;
+      }
+
+      .loading-spinner {
+        display: inline-block;
+        width: 1rem;
+        height: 1rem;
+        border: 2px solid transparent;
+        border-top: 2px solid var(--rural-green);
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+      }
+
+      @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+      }
+
+      .fade-in {
+        animation: fadeIn 0.8s ease-in-out;
+      }
+
+      @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+
+      .pulse {
+        animation: pulse 2s infinite;
+      }
+
+      @keyframes pulse {
+        0% { transform: scale(1); }
+        50% { transform: scale(1.05); }
+        100% { transform: scale(1); }
+      }
+
+      /* Responsive Design */
+      @media (max-width: 768px) {
+        .hero-section {
+          min-height: auto;
+          padding: 2rem 0;
+        }
+
+        .display-5 {
+          font-size: 1.75rem;
+          line-height: 1.2;
+        }
+
+        .hero-card {
+          padding: 1.5rem;
+          margin-bottom: 2rem;
+        }
+
+        .btn-lg {
+          padding: 0.75rem 1.5rem;
+          font-size: 1rem;
+        }
+
+        .container {
+          padding-left: 1rem;
+          padding-right: 1rem;
+        }
+
+        .card-body {
+          padding: 1.5rem;
+        }
+
+        .accordion-body {
+          padding: 1rem;
+        }
+
+        .icon-circle {
+          width: 3rem;
+          height: 3rem;
+          font-size: 1.25rem;
+        }
+      }
+
+      @media (max-width: 576px) {
+        .hero-card {
+          padding: 1rem;
+        }
+
+        .display-5 {
+          font-size: 1.5rem;
+        }
+
+        .lead {
+          font-size: 1rem;
+        }
+      }
+
+      /* Dark mode support */
+      @media (prefers-color-scheme: dark) {
+        .bg-section {
+          background: linear-gradient(135deg, #2d3748 0%, #4a5568 100%);
+        }
+      }
+
+      /* Print styles */
+      @media print {
+        .navbar, .btn, .skip-link {
+          display: none;
+        }
+
+        .hero-section {
+          background: white;
+          color: black;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <a class="skip-link" href="#contenido-principal">Saltar al contenido principal</a>
+
+    <header class="hero-section text-white">
+      <nav class="navbar navbar-expand-lg navbar-dark border-bottom border-light border-opacity-25">
+        <div class="container">
+          <a class="navbar-brand fw-bold" href="#">
+            <i class="bi bi-flower1 me-2" aria-hidden="true"></i>
+            Feria Rural Digital
+          </a>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menuPrincipal" aria-controls="menuPrincipal" aria-expanded="false" aria-label="Abrir menu de navegacion">
+            <span class="navbar-toggler-icon"></span>
+          </button>
+          <div class="collapse navbar-collapse" id="menuPrincipal">
+            <ul class="navbar-nav ms-auto">
+              <li class="nav-item"><a class="nav-link" href="#registro">Registro</a></li>
+              <li class="nav-item"><a class="nav-link" href="#registros">Registros</a></li>
+              <li class="nav-item"><a class="nav-link" href="#dashboard">Resumen</a></li>
+              <li class="nav-item"><a class="nav-link" href="#documentacion">Documentacion</a></li>
+            </ul>
+          </div>
+        </div>
+      </nav>
+
+      <section class="hero-content container py-5">
+        <div class="row align-items-center g-4">
+          <div class="col-lg-7">
+            <div class="fade-in">
+              <p class="badge text-bg-light text-success mb-3 pulse">Semana 15 - Taller Práctico Profesional</p>
+              <h1 class="display-5 fw-bold text-white mb-4">Sistema Integral de Registro para Feria Rural Digital</h1>
+              <p class="lead mt-3 text-white-75">Plataforma profesional para registrar visitantes interesados en eventos rurales, con validaciones avanzadas, almacenamiento en JSON Server, visualización de datos dinámica y documentación técnica completa.</p>
+              <div class="d-flex gap-3 flex-wrap mt-4">
+                <a href="#registro" class="btn btn-light btn-lg shadow">
+                  <i class="bi bi-person-plus me-2"></i>Iniciar Registro
+                </a>
+                <a href="#documentacion" class="btn btn-outline-light btn-lg">
+                  <i class="bi bi-journal-code me-2"></i>Ver Documentación
+                </a>
+              </div>
+              <div class="mt-4">
+                <small class="text-white-75">
+                  <i class="bi bi-check-circle-fill me-1"></i>Validaciones en tiempo real
+                  <span class="mx-2">•</span>
+                  <i class="bi bi-database-check me-1"></i>Almacenamiento JSON Server
+                  <span class="mx-2">•</span>
+                  <i class="bi bi-phone me-1"></i>Diseño Responsive
+                </small>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-5">
+            <div class="hero-card shadow-lg fade-in">
+              <div class="d-flex align-items-center mb-3">
+                <div class="icon-circle me-3">
+                  <i class="bi bi-graph-up-arrow"></i>
+                </div>
+                <div>
+                  <h2 class="h4 mb-0 text-white">Objetivo del Proyecto</h2>
+                  <small class="text-white-75">Sistema completo y documentado</small>
+                </div>
+              </div>
+              <p class="text-white mb-4">Demostrar que una solución web profesional debe funcionar correctamente, estar completamente validada, documentada técnicamente y preparada para presentación ejecutiva.</p>
+              <div class="row g-3">
+                <div class="col-6">
+                  <div class="d-flex align-items-center text-white">
+                    <i class="bi bi-shield-check me-2 text-warning"></i>
+                    <small>Validaciones</small>
+                  </div>
+                </div>
+                <div class="col-6">
+                  <div class="d-flex align-items-center text-white">
+                    <i class="bi bi-server me-2 text-info"></i>
+                    <small>JSON Server</small>
+                  </div>
+                </div>
+                <div class="col-6">
+                  <div class="d-flex align-items-center text-white">
+                    <i class="bi bi-clipboard-data me-2 text-success"></i>
+                    <small>Bitácora de Pruebas</small>
+                  </div>
+                </div>
+                <div class="col-6">
+                  <div class="d-flex align-items-center text-white">
+                    <i class="bi bi-presentation me-2 text-danger"></i>
+                    <small>Guión Exposición</small>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </header>
+
+    <main id="contenido-principal">
+      <section class="container py-5" id="registro">
+        <div class="row g-5">
+          <div class="col-lg-5">
+            <div class="fade-in">
+              <div class="d-flex align-items-center mb-4">
+                <div class="icon-circle me-3">
+                  <i class="bi bi-person-add"></i>
+                </div>
+                <div>
+                  <h2 class="fw-bold mb-1">Registro de Visitantes</h2>
+                  <p class="text-muted mb-0">Sistema profesional de captura de datos</p>
+                </div>
+              </div>
+              <p class="lead text-muted mb-4">Complete el formulario con validaciones en tiempo real y verifique que los datos se almacenen correctamente en JSON Server.</p>
+              
+              <div class="alert alert-info border-0 shadow-sm mb-4" role="alert">
+                <div class="d-flex align-items-center">
+                  <i class="bi bi-info-circle-fill me-3 text-info fs-5"></i>
+                  <div>
+                    <h6 class="mb-1">Centro de Monitoreo</h6>
+                    <small class="mb-0">Revise la consola del navegador y la ruta <strong>http://localhost:3001/registros</strong> para verificar el funcionamiento completo del sistema.</small>
+                  </div>
+                </div>
+              </div>
+
+              <div class="row g-3">
+                <div class="col-6">
+                  <div class="card border-0 bg-light">
+                    <div class="card-body text-center p-3">
+                      <i class="bi bi-shield-check text-success fs-4"></i>
+                      <h6 class="mt-2 mb-1">Validación</h6>
+                      <small class="text-muted">En tiempo real</small>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-6">
+                  <div class="card border-0 bg-light">
+                    <div class="card-body text-center p-3">
+                      <i class="bi bi-database-check text-primary fs-4"></i>
+                      <h6 class="mt-2 mb-1">Storage</h6>
+                      <small class="text-muted">JSON Server</small>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-7">
+            <div class="fade-in">
+              <form id="formRegistro" class="card shadow border-0 form-card" novalidate>
+                <div class="card-header bg-gradient bg-success text-white border-0">
+                  <h5 class="mb-0">
+                    <i class="bi bi-form me-2"></i>Formulario de Registro Profesional
+                  </h5>
+                </div>
+                <div class="card-body p-4">
+                  <div class="row g-4">
+                    <div class="col-md-6">
+                      <label for="nombre" class="form-label fw-semibold">
+                        <i class="bi bi-person me-1"></i>Nombre Completo
+                      </label>
+                      <input id="nombre" name="nombre" type="text" class="form-control" placeholder="Ej: Ana María Pérez" autocomplete="name" />
+                      <div class="invalid-feedback" id="error-nombre"></div>
+                    </div>
+                    <div class="col-md-6">
+                      <label for="correo" class="form-label fw-semibold">
+                        <i class="bi bi-envelope me-1"></i>Correo Electrónico
+                      </label>
+                      <input id="correo" name="correo" type="email" class="form-control" placeholder="ana.perez@email.com" autocomplete="email" />
+                      <div class="invalid-feedback" id="error-correo"></div>
+                    </div>
+                    <div class="col-md-6">
+                      <label for="telefono" class="form-label fw-semibold">
+                        <i class="bi bi-telephone me-1"></i>Teléfono Móvil
+                      </label>
+                      <input id="telefono" name="telefono" type="tel" class="form-control" placeholder="3001234567" autocomplete="tel" maxlength="10" />
+                      <div class="form-text">
+                        <i class="bi bi-info-circle me-1"></i>Debe contener exactamente 10 dígitos (validación corregida)
+                      </div>
+                      <div class="invalid-feedback" id="error-telefono"></div>
+                    </div>
+                    <div class="col-md-6">
+                      <label for="interes" class="form-label fw-semibold">
+                        <i class="bi bi-star me-1"></i>Interés Principal
+                      </label>
+                      <select id="interes" name="interes" class="form-select">
+                        <option value="">Seleccione una opción...</option>
+                        <option value="Productos agricolas">Á Productos Agrícolas</option>
+                        <option value="Talleres comunitarios">Á Talleres Comunitarios</option>
+                        <option value="Emprendimientos locales">Á Emprendimientos Locales</option>
+                        <option value="Actividades escolares">Á Actividades Escolares</option>
+                      </select>
+                      <div class="invalid-feedback" id="error-interes"></div>
+                    </div>
+                    <div class="col-12">
+                      <label for="comentario" class="form-label fw-semibold">
+                        <i class="bi bi-chat-text me-1"></i>Comentarios y Sugerencias
+                      </label>
+                      <textarea id="comentario" name="comentario" class="form-control" rows="4" placeholder="Comparta sus ideas, necesidades o preguntas sobre la feria rural..."></textarea>
+                      <div class="form-text">
+                        <i class="bi bi-pencil me-1"></i>Mínimo 15 caracteres para una retroalimentación útil
+                      </div>
+                      <div class="invalid-feedback" id="error-comentario"></div>
+                    </div>
+                  </div>
+                  <hr class="my-4">
+                  <div class="d-flex gap-3 flex-wrap justify-content-end">
+                    <button type="reset" class="btn btn-outline-secondary btn-lg" id="btnLimpiar">
+                      <i class="bi bi-arrow-clockwise me-2"></i>Limpiar Formulario
+                    </button>
+                    <button type="submit" class="btn btn-success btn-lg shadow">
+                      <i class="bi bi-check-circle me-2"></i>Guardar Registro
+                    </button>
+                  </div>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="container py-5 bg-section rounded-4 shadow-sm" id="registros">
+        <div class="fade-in">
+          <div class="d-flex justify-content-between align-items-start gap-3 flex-wrap mb-4">
+            <div>
+              <h2 class="fw-bold d-flex align-items-center">
+                <i class="bi bi-table me-3 text-success"></i>Registros Almacenados
+              </h2>
+              <p class="text-muted mb-0">Datos consultados desde JSON Server en tiempo real</p>
+            </div>
+            <button class="btn btn-outline-success shadow-sm" id="btnRecargar">
+              <i class="bi bi-arrow-clockwise me-2"></i>Actualizar Datos
+            </button>
+          </div>
+          
+          <div class="row g-4 mb-4">
+            <div class="col-md-3">
+              <div class="card border-0 shadow-sm text-center">
+                <div class="card-body">
+                  <i class="bi bi-people-fill text-primary fs-1"></i>
+                  <h6 class="mt-2 mb-1">Total Registros</h6>
+                  <h4 class="text-primary mb-0" id="totalRegistros">0</h4>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-3">
+              <div class="card border-0 shadow-sm text-center">
+                <div class="card-body">
+                  <i class="bi bi-server text-success fs-1"></i>
+                  <h6 class="mt-2 mb-1">JSON Server</h6>
+                  <small class="text-success">Conectado</small>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-3">
+              <div class="card border-0 shadow-sm text-center">
+                <div class="card-body">
+                  <i class="bi bi-shield-check text-warning fs-1"></i>
+                  <h6 class="mt-2 mb-1">Validaciones</h6>
+                  <small class="text-warning">Activas</small>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-3">
+              <div class="card border-0 shadow-sm text-center">
+                <div class="card-body">
+                  <i class="bi bi-phone text-info fs-1"></i>
+                  <h6 class="mt-2 mb-1">Responsive</h6>
+                  <small class="text-info">Optimizado</small>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <div class="table-responsive">
+            <div class="card shadow border-0">
+              <div class="card-header bg-gradient bg-success text-white">
+                <h5 class="mb-0">
+                  <i class="bi bi-database me-2"></i>Base de Datos - Visitantes Registrados
+                </h5>
+              </div>
+              <div class="card-body p-0">
+                <table class="table table-hover align-middle mb-0">
+                  <thead class="table-light">
+                    <tr>
+                      <th scope="col" class="fw-semibold">
+                        <i class="bi bi-person me-1"></i>Nombre
+                      </th>
+                      <th scope="col" class="fw-semibold">
+                        <i class="bi bi-envelope me-1"></i>Correo
+                      </th>
+                      <th scope="col" class="fw-semibold">
+                        <i class="bi bi-telephone me-1"></i>Teléfono
+                      </th>
+                      <th scope="col" class="fw-semibold">
+                        <i class="bi bi-star me-1"></i>Interés
+                      </th>
+                      <th scope="col" class="fw-semibold">
+                        <i class="bi bi-calendar me-1"></i>Fecha
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody id="tablaRegistros">
+                    <tr><td colspan="5" class="text-center p-4">Cargando registros...</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="container py-5" id="dashboard">
+        <div class="fade-in">
+          <div class="text-center mb-5">
+            <h2 class="fw-bold">
+              <i class="bi bi-graph-up me-3 text-primary"></i>Dashboard de Análisis
+            </h2>
+            <p class="lead text-muted">Visualización interactiva de datos con Chart.js</p>
+          </div>
+          
+          <div class="row g-4">
+            <div class="col-lg-8">
+              <div class="card border-0 shadow h-100">
+                <div class="card-header bg-gradient bg-primary text-white">
+                  <h5 class="mb-0">
+                    <i class="bi bi-pie-chart me-2"></i>Distribución de Intereses
+                  </h5>
+                </div>
+                <div class="card-body">
+                  <p class="text-muted mb-4">Gráfico generado dinámicamente con Chart.js desde los datos de JSON Server</p>
+                  <div style="max-width: 400px; margin: 0 auto;">
+                    <canvas id="graficoIntereses" width="400" height="400"></canvas>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="col-lg-4">
+              <div class="row g-4 h-100">
+                <div class="col-12">
+                  <div class="card border-0 shadow bg-success text-white">
+                    <div class="card-body text-center">
+                      <i class="bi bi-check-circle-fill fs-1 mb-3"></i>
+                      <h5 class="fw-bold">Sistema Funcional</h5>
+                      <p class="mb-0">Todas las validaciones y funcionalidades están operativas</p>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-12">
+                  <div class="card border-0 shadow bg-info text-white">
+                    <div class="card-body text-center">
+                      <i class="bi bi-code-slash fs-1 mb-3"></i>
+                      <h5 class="fw-bold">Código Limpio</h5>
+                      <p class="mb-0">Estructura organizada y documentada profesionalmente</p>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-12">
+                  <div class="card border-0 shadow bg-warning text-dark">
+                    <div class="card-body text-center">
+                      <i class="bi bi-trophy-fill fs-1 mb-3"></i>
+                      <h5 class="fw-bold">Proyecto Completo</h5>
+                      <p class="mb-0">Listo para entrega y presentación técnica</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="container py-5" id="documentacion">
+        <div class="fade-in">
+          <div class="row g-5">
+            <div class="col-lg-4">
+              <div class="sticky-top" style="top: 2rem;">
+                <h2 class="fw-bold d-flex align-items-center">
+                  <i class="bi bi-journal-code me-3 text-success"></i>Documentación Técnica
+                </h2>
+                <p class="lead text-muted mb-4">Guía completa del proceso de desarrollo, pruebas y entrega del proyecto.</p>
+                
+                <div class="card border-0 shadow-sm bg-light">
+                  <div class="card-body">
+                    <h6 class="fw-bold mb-3">
+                      <i class="bi bi-info-circle me-2 text-info"></i>Referencia Rápida
+                    </h6>
+                    <ul class="list-unstyled small">
+                      <li class="mb-2"><i class="bi bi-file-text me-2 text-muted"></i>README completo en carpeta docs/</li>
+                      <li class="mb-2"><i class="bi bi-clipboard-data me-2 text-muted"></i>Bitácora de 5+ pruebas documentadas</li>
+                      <li class="mb-2"><i class="bi bi-camera me-2 text-muted"></i>Evidencias organizadas por categorías</li>
+                      <li class="mb-2"><i class="bi bi-presentation me-2 text-muted"></i>Guión de exposición preparado</li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="col-lg-8">
+              <div class="accordion shadow" id="accordionTareas">
+                <div class="accordion-item border-0 mb-3">
+                  <h3 class="accordion-header">
+                    <button class="accordion-button fw-semibold" type="button" data-bs-toggle="collapse" data-bs-target="#tarea1">
+                      <i class="bi bi-file-earmark-text me-3 text-success"></i>
+                      1. Documentación Técnica Completa
+                    </button>
+                  </h3>
+                  <div id="tarea1" class="accordion-collapse collapse show" data-bs-parent="#accordionTareas">
+                    <div class="accordion-body">
+                      <div class="row g-3">
+                        <div class="col-md-6">
+                          <div class="d-flex align-items-center p-3 bg-success bg-opacity-10 rounded">
+                            <i class="bi bi-check-circle-fill text-success me-3 fs-5"></i>
+                            <div>
+                              <h6 class="mb-1">README_ENTREGA.md</h6>
+                              <small class="text-muted">Documentación técnica completa</small>
+                            </div>
+                          </div>
+                        </div>
+                        <div class="col-md-6">
+                          <div class="d-flex align-items-center p-3 bg-info bg-opacity-10 rounded">
+                            <i class="bi bi-gear-fill text-info me-3 fs-5"></i>
+                            <div>
+                              <h6 class="mb-1">Tecnologías</h6>
+                              <small class="text-muted">HTML, CSS, JS, Bootstrap, Chart.js</small>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                      <p class="mt-3 mb-0">Explicación detallada de tecnologías, instalación, ejecución, estructura del proyecto, funcionalidades principales y evidencias de pruebas.</p>
+                    </div>
+                  </div>
+                </div>
+                
+                <div class="accordion-item border-0 mb-3">
+                  <h3 class="accordion-header">
+                    <button class="accordion-button collapsed fw-semibold" type="button" data-bs-toggle="collapse" data-bs-target="#tarea2">
+                      <i class="bi bi-clipboard-data me-3 text-primary"></i>
+                      2. Bitácora de Pruebas y Validaciones
+                    </button>
+                  </h3>
+                  <div id="tarea2" class="accordion-collapse collapse" data-bs-parent="#accordionTareas">
+                    <div class="accordion-body">
+                      <div class="alert alert-success border-0 shadow-sm">
+                        <i class="bi bi-check-circle-fill me-2"></i>
+                        <strong>Completado:</strong> 5 pruebas documentadas en <code>docs/bitacora-validacion.md</code>
+                      </div>
+                      <ul class="list-group list-group-flush">
+                        <li class="list-group-item border-0 px-0">
+                          <i class="bi bi-telephone text-warning me-2"></i>
+                          Validación de teléfono (corregida a 10 dígitos exactos)
+                        </li>
+                        <li class="list-group-item border-0 px-0">
+                          <i class="bi bi-phone text-info me-2"></i>
+                          Diseño responsive (mejorado para móviles)
+                        </li>
+                        <li class="list-group-item border-0 px-0">
+                          <i class="bi bi-check-circle text-success me-2"></i>
+                          Formularios, tabla y gráficos funcionando
+                        </li>
+                      </ul>
+                    </div>
+                  </div>
+                </div>
+                
+                <div class="accordion-item border-0 mb-3">
+                  <h3 class="accordion-header">
+                    <button class="accordion-button collapsed fw-semibold" type="button" data-bs-toggle="collapse" data-bs-target="#tarea3">
+                      <i class="bi bi-presentation me-3 text-danger"></i>
+                      3. Guión de Exposición Técnica
+                    </button>
+                  </h3>
+                  <div id="tarea3" class="accordion-collapse collapse" data-bs-parent="#accordionTareas">
+                    <div class="accordion-body">
+                      <div class="row g-3">
+                        <div class="col-md-4">
+                          <div class="card border-0 bg-light">
+                            <div class="card-body text-center p-3">
+                              <i class="bi bi-mic text-primary fs-4"></i>
+                              <h6 class="mt-2 mb-1">Duración</h6>
+                              <small class="text-muted">3-5 minutos</small>
+                            </div>
+                          </div>
+                        </div>
+                        <div class="col-md-4">
+                          <div class="card border-0 bg-light">
+                            <div class="card-body text-center p-3">
+                              <i class="bi bi-laptop text-success fs-4"></i>
+                              <h6 class="mt-2 mb-1">Demo</h6>
+                              <small class="text-muted">En vivo</small>
+                            </div>
+                          </div>
+                        </div>
+                        <div class="col-md-4">
+                          <div class="card border-0 bg-light">
+                            <div class="card-body text-center p-3">
+                              <i class="bi bi-journal-text text-warning fs-4"></i>
+                              <h6 class="mt-2 mb-1">Estructura</h6>
+                              <small class="text-muted">9 secciones</small>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                      <p class="mt-3 mb-0">Preparación completa en <code>docs/guion-exposicion.md</code> incluyendo objetivo, tecnologías, demostración funcional, pruebas realizadas, errores corregidos y aprendizajes obtenidos.</p>
+                    </div>
+                  </div>
+                </div>
+                
+                <div class="accordion-item border-0">
+                  <h3 class="accordion-header">
+                    <button class="accordion-button collapsed fw-semibold" type="button" data-bs-toggle="collapse" data-bs-target="#tarea4">
+                      <i class="bi bi-camera me-3 text-info"></i>
+                      4. Evidencias y Capturas Organizadas
+                    </button>
+                  </h3>
+                  <div id="tarea4" class="accordion-collapse collapse" data-bs-parent="#accordionTareas">
+                    <div class="accordion-body">
+                      <div class="row g-2">
+                        <div class="col-6 col-md-3">
+                          <div class="text-center p-2 bg-success bg-opacity-10 rounded">
+                            <i class="bi bi-terminal text-success fs-4"></i>
+                            <div class="mt-2"><small class="fw-semibold">Consola</small></div>
+                          </div>
+                        </div>
+                        <div class="col-6 col-md-3">
+                          <div class="text-center p-2 bg-primary bg-opacity-10 rounded">
+                            <i class="bi bi-check2-square text-primary fs-4"></i>
+                            <div class="mt-2"><small class="fw-semibold">Pruebas</small></div>
+                          </div>
+                        </div>
+                        <div class="col-6 col-md-3">
+                          <div class="text-center p-2 bg-info bg-opacity-10 rounded">
+                            <i class="bi bi-phone text-info fs-4"></i>
+                            <div class="mt-2"><small class="fw-semibold">Responsive</small></div>
+                          </div>
+                        </div>
+                        <div class="col-6 col-md-3">
+                          <div class="text-center p-2 bg-warning bg-opacity-10 rounded">
+                            <i class="bi bi-arrow-left-right text-warning fs-4"></i>
+                            <div class="mt-2"><small class="fw-semibold">Antes/Después</small></div>
+                          </div>
+                        </div>
+                      </div>
+                      <p class="mt-3 mb-0">Capturas organizadas en <code>evidencias/</code> con nombres descriptivos para demostrar funcionalidad, pruebas, diseño responsive y correcciones aplicadas.</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer profesional -->
+    <footer class="bg-dark text-white py-5">
+      <div class="container">
+        <div class="row g-4">
+          <div class="col-lg-4">
+            <h5 class="fw-bold mb-3">
+              <i class="bi bi-flower1 me-2"></i>Feria Rural Digital
+            </h5>
+            <p class="text-light mb-3">Sistema profesional de registro para eventos rurales con tecnologías web modernas y documentación técnica completa.</p>
+            <div class="d-flex gap-2">
+              <span class="badge bg-success">HTML5</span>
+              <span class="badge bg-info">CSS3</span>
+              <span class="badge bg-warning">JavaScript</span>
+              <span class="badge bg-danger">Bootstrap</span>
+            </div>
+          </div>
+          <div class="col-lg-4">
+            <h6 class="fw-bold mb-3">Tecnologías Utilizadas</h6>
+            <ul class="list-unstyled">
+              <li class="mb-2"><i class="bi bi-check-circle me-2 text-success"></i>Vite - Servidor de desarrollo</li>
+              <li class="mb-2"><i class="bi bi-check-circle me-2 text-success"></i>JSON Server - API REST simulada</li>
+              <li class="mb-2"><i class="bi bi-check-circle me-2 text-success"></i>Chart.js - Gráficos interactivos</li>
+              <li class="mb-2"><i class="bi bi-check-circle me-2 text-success"></i>SweetAlert2 - Alertas elegantes</li>
+            </ul>
+          </div>
+          <div class="col-lg-4">
+            <h6 class="fw-bold mb-3">Documentación del Proyecto</h6>
+            <p class="text-light mb-3">Semana 15 - Taller práctico de documentación, validación y exposición técnica.</p>
+            <div class="alert alert-info border-0 bg-primary bg-opacity-10 text-info">
+              <small>
+                <i class="bi bi-info-circle me-1"></i>
+                Proyecto completo con bitácora de pruebas, validaciones corregidas y guión de exposición.
+              </small>
+            </div>
+          </div>
+        </div>
+        <hr class="my-4 border-secondary">
+        <div class="row align-items-center">
+          <div class="col-md-8">
+            <p class="mb-0 text-light">
+              <i class="bi bi-code-slash me-1"></i>
+              Desarrollado como proyecto educativo - Semana 15
+            </p>
+          </div>
+          <div class="col-md-4 text-md-end">
+            <small class="text-muted">
+              <i class="bi bi-calendar-event me-1"></i>
+              © 2024 - Documentación, Validación y Exposición Técnica
+            </small>
+          </div>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Scripts profesionales -->
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+    
+    <!-- SweetAlert2 JS -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11.14.5/dist/sweetalert2.all.min.js"></script>
+    
+    <!-- JavaScript personalizado -->
+    <script>
+      // Configuración global
+      const API_URL = 'http://localhost:3001/registros';
+      let registrosCache = [];
+      let graficoChart = null;
+
+      // Utilidades
+      function mostrarCargando(elemento, mostrar = true) {
+        if (mostrar) {
+          elemento.innerHTML = '<div class="text-center p-4"><div class="loading-spinner me-2"></div>Cargando...</div>';
+        }
+      }
+
+      function escaparHtml(texto) {
+        const div = document.createElement('div');
+        div.textContent = texto;
+        return div.innerHTML;
+      }
+
+      // Validaciones mejoradas
+      function validarFormulario() {
+        const nombre = document.getElementById('nombre').value.trim();
+        const correo = document.getElementById('correo').value.trim();
+        const telefono = document.getElementById('telefono').value.trim();
+        const interes = document.getElementById('interes').value;
+        const comentario = document.getElementById('comentario').value.trim();
+        
+        let esValido = true;
+        
+        // Limpiar errores previos
+        document.querySelectorAll('.is-invalid').forEach(el => el.classList.remove('is-invalid'));
+        
+        // Validar nombre
+        if (nombre.length < 3) {
+          mostrarError('nombre', 'El nombre debe tener al menos 3 caracteres');
+          esValido = false;
+        }
+        
+        // Validar email
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!emailRegex.test(correo)) {
+          mostrarError('correo', 'Ingrese un correo electrónico válido');
+          esValido = false;
+        }
+        
+        // Validar teléfono (exactamente 10 dígitos)
+        const telefonoLimpio = telefono.replace(/\D/g, '');
+        if (telefonoLimpio.length !== 10) {
+          mostrarError('telefono', 'El teléfono debe tener exactamente 10 dígitos');
+          esValido = false;
+        }
+        
+        // Validar interés
+        if (!interes) {
+          mostrarError('interes', 'Seleccione un interés principal');
+          esValido = false;
+        }
+        
+        // Validar comentario
+        if (comentario.length < 15) {
+          mostrarError('comentario', 'El comentario debe tener al menos 15 caracteres');
+          esValido = false;
+        }
+        
+        return esValido;
+      }
+      
+      function mostrarError(campo, mensaje) {
+        const input = document.getElementById(campo);
+        const error = document.getElementById('error-' + campo);
+        input.classList.add('is-invalid');
+        if (error) error.textContent = mensaje;
+      }
+
+      // API Functions
+      async function obtenerRegistros() {
+        try {
+          const response = await fetch(API_URL + '?_sort=fecha&_order=desc');
+          if (!response.ok) throw new Error('Error al obtener registros');
+          const datos = await response.json();
+          registrosCache = datos;
+          return datos;
+        } catch (error) {
+          console.error('Error:', error);
+          throw error;
+        }
+      }
+
+      async function guardarRegistro(datos) {
+        try {
+          const response = await fetch(API_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              ...datos,
+              fecha: new Date().toISOString()
+            })
+          });
+          if (!response.ok) throw new Error('Error al guardar registro');
+          return await response.json();
+        } catch (error) {
+          console.error('Error:', error);
+          throw error;
+        }
+      }
+
+      // UI Functions
+      function renderizarTabla(registros) {
+        const tbody = document.getElementById('tablaRegistros');
+        if (!registros || registros.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="5" class="text-center p-4 text-muted"><i class="bi bi-inbox me-2"></i>No hay registros disponibles</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = registros.map((registro, index) => {
+          const fecha = new Date(registro.fecha).toLocaleString('es-CO');
+          return `
+            <tr class="fade-in" style="animation-delay: ${index * 0.1}s">
+              <td><strong>${escaparHtml(registro.nombre)}</strong></td>
+              <td><i class="bi bi-envelope me-1 text-muted"></i>${escaparHtml(registro.correo)}</td>
+              <td><i class="bi bi-telephone me-1 text-muted"></i>${escaparHtml(registro.telefono)}</td>
+              <td><span class="badge bg-success">${escaparHtml(registro.interes)}</span></td>
+              <td><small class="text-muted">${fecha}</small></td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      function actualizarEstadisticas(registros) {
+        document.getElementById('totalRegistros').textContent = registros.length;
+        
+        if (typeof Chart !== 'undefined') {
+          actualizarGrafico(registros);
+        }
+      }
+
+      function actualizarGrafico(registros) {
+        const canvas = document.getElementById('graficoIntereses');
+        if (!canvas) return;
+
+        const intereses = registros.reduce((acc, reg) => {
+          acc[reg.interes] = (acc[reg.interes] || 0) + 1;
+          return acc;
+        }, {});
+
+        const ctx = canvas.getContext('2d');
+        
+        if (graficoChart) {
+          graficoChart.destroy();
+        }
+
+        graficoChart = new Chart(ctx, {
+          type: 'doughnut',
+          data: {
+            labels: Object.keys(intereses),
+            datasets: [{
+              data: Object.values(intereses),
+              backgroundColor: [
+                '#198754', '#20c997', '#0dcaf0', '#ffc107', '#fd7e14'
+              ],
+              borderWidth: 0
+            }]
+          },
+          options: {
+            responsive: true,
+            plugins: {
+              legend: {
+                position: 'bottom',
+                labels: {
+                  padding: 20,
+                  usePointStyle: true
+                }
+              }
+            }
+          }
+        });
+      }
+
+      // Event Handlers
+      async function manejarEnvio(event) {
+        event.preventDefault();
+        
+        if (!validarFormulario()) {
+          await Swal.fire({
+            icon: 'warning',
+            title: 'Formulario Incompleto',
+            text: 'Por favor corrija los errores marcados en rojo.',
+            confirmButtonColor: '#198754'
+          });
+          return;
+        }
+
+        const formData = new FormData(event.target);
+        const datos = {
+          nombre: formData.get('nombre').trim(),
+          correo: formData.get('correo').trim(),
+          telefono: formData.get('telefono').replace(/\D/g, ''),
+          interes: formData.get('interes'),
+          comentario: formData.get('comentario').trim()
+        };
+
+        try {
+          await guardarRegistro(datos);
+          event.target.reset();
+          document.querySelectorAll('.is-invalid').forEach(el => el.classList.remove('is-invalid'));
+          
+          await cargarDatos();
+          
+          await Swal.fire({
+            icon: 'success',
+            title: '¡Registro Exitoso!',
+            text: 'El visitante ha sido registrado correctamente.',
+            confirmButtonColor: '#198754'
+          });
+        } catch (error) {
+          await Swal.fire({
+            icon: 'error',
+            title: 'Error de Conexión',
+            text: 'No se pudo guardar el registro. Verifique que JSON Server esté ejecutándose.',
+            confirmButtonColor: '#dc3545'
+          });
+        }
+      }
+
+      async function cargarDatos() {
+        const tabla = document.getElementById('tablaRegistros');
+        mostrarCargando(tabla);
+        
+        try {
+          const registros = await obtenerRegistros();
+          renderizarTabla(registros);
+          actualizarEstadisticas(registros);
+        } catch (error) {
+          tabla.innerHTML = '<tr><td colspan="5" class="text-center p-4 text-danger"><i class="bi bi-exclamation-triangle me-2"></i>Error al cargar los datos</td></tr>';
+        }
+      }
+
+      // Inicialización
+      document.addEventListener('DOMContentLoaded', async function() {
+        // Verificar conexión con JSON Server
+        try {
+          await obtenerRegistros();
+          console.log('✅ Conexión con JSON Server establecida');
+        } catch (error) {
+          await Swal.fire({
+            icon: 'warning',
+            title: 'JSON Server No Detectado',
+            text: 'Ejecute "npm run start" para iniciar el servidor de datos.',
+            confirmButtonColor: '#ffc107'
+          });
+        }
+
+        // Event listeners
+        document.getElementById('formRegistro').addEventListener('submit', manejarEnvio);
+        document.getElementById('btnRecargar').addEventListener('click', cargarDatos);
+        document.getElementById('btnLimpiar').addEventListener('click', function() {
+          document.querySelectorAll('.is-invalid').forEach(el => el.classList.remove('is-invalid'));
+        });
+
+        // Cargar datos iniciales
+        await cargarDatos();
+
+        // Smooth scroll para navegación
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+          anchor.addEventListener('click', function (e) {
+            e.preventDefault();
+            const target = document.querySelector(this.getAttribute('href'));
+            if (target) {
+              target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+          });
+        });
+
+        console.log('Á Sistema Feria Rural Digital inicializado correctamente');
+      });
+    </script>
+
+    <!-- Script solo para desarrollo con Vite -->
+    <script>
+      if (window.location.protocol === 'file:' || window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost') {
+        console.log('Á Modo de desarrollo detectado');
+      }
+    </script>
+
+  </body>
+</html>
